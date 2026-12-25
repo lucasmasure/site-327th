@@ -1,0 +1,124 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "access": {
+      ".read": "{GERANT}",
+      ".write": "{GERANT}",
+      "$key": {
+        ".read": "{SELFKEY}",
+        ".validate": "newData.hasChildren(['email', 'role']) && (newData.child('role').val() == 'Gérant' || newData.child('role').val() == 'Officier' || newData.child('role').val() == 'Gérance administrative')",
+        "email": { ".validate": "newData.isString() && newData.val().toLowerCase().replace('.', ',') == $key" },
+        "role": { ".validate": "newData.isString()" },
+        "pages": { "$page": { ".validate": "newData.val() == true" } },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "staffPseudos": {
+      ".read": "{GERANT}",
+      "$key": {
+        ".write": "{GERANT} || {SELFKEY}",
+        ".validate": "newData.hasChildren(['email', 'pseudo']) && newData.child('pseudo').isString() && newData.child('pseudo').val().length <= 60"
+      }
+    },
+
+    "adminEmails": { ".read": "{GERANT}", ".write": "{GERANT}" },
+    "officerEmails": { ".read": "{GERANT}", ".write": "{GERANT}" },
+    "administrativeEmails": { ".read": "{GERANT}", ".write": "{GERANT}" },
+    "administrativeAccess": { ".read": "{GERANT}", ".write": "{GERANT}" },
+    "pseudos": { ".read": "{GERANT}", ".write": "{GERANT}" },
+    "admiraltyCode": { ".read": "{GERANT}", ".write": "{GERANT}" },
+
+    "admiraltySecret": {
+      ".read": "{GERANT}",
+      ".write": "{GERANT}",
+      ".validate": "newData.hasChildren(['hash']) && newData.child('hash').isString() && newData.child('hash').val().length == 64"
+    },
+    "admiraltyPing": { ".read": "{GERANT} || {AMI}", ".write": "{GERANT}" },
+    "admiraltyClaims": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.isString() && root.child('admiraltySecret/hash').exists() && newData.val() == root.child('admiraltySecret/hash').val()"
+      }
+    },
+
+    "panelGithub": { ".read": "{GERANT}", ".write": "{GERANT}" },
+
+    "contentText": { ".read": true, ".write": "{GERANT}" },
+    "contentImages": { ".read": true, ".write": "{GERANT}" },
+    "contentDeleted": { ".read": true, ".write": "{GERANT}" },
+    "contentAdded": { ".read": true, ".write": "{GERANT}" },
+    "moisDuMois": { ".read": true, ".write": "{GERANT}" },
+    "anciensExtra": { ".read": true, ".write": "{GERANT}" },
+
+    "effectif": {
+      ".read": true,
+      ".write": "{OFFICER} || {PAGE:effectif} || {PAGE:gestionabsence} || {PAGE:gestionblame} || {PAGE:aremettre}",
+      "rapportAutoDay": { ".write": "{V} && newData.isString() && newData.val().length <= 10" },
+      "updatedAt": { ".write": "{V} && newData.isNumber()" },
+      "updatedBy": { ".write": "{V} && newData.isString() && newData.val().length <= 80" },
+      "sections": {
+        "$s": {
+          "rows": {
+            "$r": {
+              "rapport": { ".write": "{V} && data.exists() && (newData.val() == 'TRUE' || newData.val() == 'FALSE')" }
+            }
+          }
+        }
+      }
+    },
+
+    "planningEntrainement": { ".read": true, ".write": "{OFFICER} || {PAGE:gestionentrainement}" },
+    "trainingImages": { ".read": true, ".write": "{OFFICER} || {PAGE:gestionentrainement}" },
+
+    "planningReuHG": {
+      ".read": "{OFFICER} || {PAGE:planningreuhg} || {AMI}",
+      ".write": "{OFFICER} || {PAGE:planningreuhg}"
+    },
+    "votes": {
+      ".read": "{OFFICER} || {PAGE:vote} || {AMI}",
+      ".write": "{OFFICER} || {PAGE:vote}"
+    },
+    "aRemettre": {
+      ".read": "{OFFICER} || {PAGE:aremettre} || {PAGE:vote} || {AMI}",
+      ".write": "{OFFICER} || {PAGE:aremettre} || {PAGE:vote}"
+    },
+    "freezePromote": {
+      ".read": "{OFFICER} || {PAGE:freezepromote} || {PAGE:aremettre} || {PAGE:vote} || {AMI}",
+      ".write": "{OFFICER} || {PAGE:freezepromote}"
+    },
+
+    "blameLists": {
+      ".read": "{V} || {AMI}",
+      ".write": "{OFFICER} || {PAGE:blame} || {PAGE:gestionblame}",
+      "$week": {
+        "list": { ".write": "{V} && {DISC} && data.exists()" },
+        "empty": { ".write": "{V} && {DISC} && (newData.val() == true || !newData.exists())" }
+      }
+    },
+
+    "generalReports": {
+      ".read": "{OFFICER} || {PAGE:reponsesrapport} || {AMI}",
+      ".write": "{OFFICER} || {PAGE:reponsesrapport}",
+      "$id": { ".write": "!data.exists() && newData.exists() && newData.child('id').val() == $id && {V} && ({DISC} || {GERANT})" }
+    },
+    "unitReports": {
+      ".read": "{OFFICER} || {PAGE:reponsesrapports} || {AMI}",
+      ".write": "{OFFICER} || {PAGE:reponsesrapports}",
+      "$id": { ".write": "!data.exists() && newData.exists() && newData.child('id').val() == $id && {V} && ({DISC} || {GERANT})" }
+    },
+    "reportImages": {
+      ".read": "{OFFICER} || {PAGE:reponsesrapport} || {PAGE:reponsesrapports} || {AMI}",
+      ".write": "{OFFICER} || {PAGE:reponsesrapport} || {PAGE:reponsesrapports}",
+      "$id": { ".write": "!data.exists() && newData.exists() && {V} && ({DISC} || {GERANT})" }
+    },
+
+    "discordLinks": { ".read": false, ".write": false },
+    "discordRoles": {
+      "$uid": { ".read": "auth != null && auth.uid == $uid", ".write": false }
+    }
+  }
+}
